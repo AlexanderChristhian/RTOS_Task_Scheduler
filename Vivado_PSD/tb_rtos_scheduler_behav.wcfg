@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="tb_rtos_scheduler_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="rtos_package" />
+            <top_module name="tb_rtos_scheduler" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="3,999,995 ps"></ZoomStartTime>
+      <ZoomEndTime time="4,000,002 ps"></ZoomEndTime>
+      <Cursor1Time time="4,000,000 ps"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="214"></NameColumnWidth>
+      <ValueColumnWidth column_width="157"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="14" />
+   <wvobject fp_name="/tb_rtos_scheduler/clk" type="logic">
+      <obj_property name="ElementShortName">clk</obj_property>
+      <obj_property name="ObjectShortName">clk</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_rtos_scheduler/rst" type="logic">
+      <obj_property name="ElementShortName">rst</obj_property>
+      <obj_property name="ObjectShortName">rst</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_rtos_scheduler/start" type="logic">
+      <obj_property name="ElementShortName">start</obj_property>
+      <obj_property name="ObjectShortName">start</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_rtos_scheduler/command_in" type="array">
+      <obj_property name="ElementShortName">command_in[2:0]</obj_property>
+      <obj_property name="ObjectShortName">command_in[2:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_rtos_scheduler/task_id_in" type="array">
+      <obj_property name="ElementShortName">task_id_in[3:0]</obj_property>
+      <obj_property name="ObjectShortName">task_id_in[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_rtos_scheduler/priority_in" type="array">
+      <obj_property name="ElementShortName">priority_in[3:0]</obj_property>
+      <obj_property name="ObjectShortName">priority_in[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_rtos_scheduler/next_task_id_out" type="array">
+      <obj_property name="ElementShortName">next_task_id_out[3:0]</obj_property>
+      <obj_property name="ObjectShortName">next_task_id_out[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_rtos_scheduler/done" type="logic">
+      <obj_property name="ElementShortName">done</obj_property>
+      <obj_property name="ObjectShortName">done</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_rtos_scheduler/error_signal" type="logic">
+      <obj_property name="ElementShortName">error_signal</obj_property>
+      <obj_property name="ObjectShortName">error_signal</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_rtos_scheduler/scheduler_busy" type="logic">
+      <obj_property name="ElementShortName">scheduler_busy</obj_property>
+      <obj_property name="ObjectShortName">scheduler_busy</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_rtos_scheduler/tcb_full_status" type="logic">
+      <obj_property name="ElementShortName">tcb_full_status</obj_property>
+      <obj_property name="ObjectShortName">tcb_full_status</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_rtos_scheduler/test_running" type="other">
+      <obj_property name="ElementShortName">test_running</obj_property>
+      <obj_property name="ObjectShortName">test_running</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_rtos_scheduler/test_case_counter" type="other">
+      <obj_property name="ElementShortName">test_case_counter</obj_property>
+      <obj_property name="ObjectShortName">test_case_counter</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_rtos_scheduler/CLK_PERIOD" type="other">
+      <obj_property name="ElementShortName">CLK_PERIOD</obj_property>
+      <obj_property name="ObjectShortName">CLK_PERIOD</obj_property>
+   </wvobject>
+</wave_config>

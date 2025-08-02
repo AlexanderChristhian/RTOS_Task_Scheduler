@@ -1,0 +1,12 @@
+# compile vhdl design source files
+vhdl xil_defaultlib  \
+"../../../../../src/rtos_package.vhdl" \
+"../../../../../src/control_unit.vhdl" \
+"../../../../../src/datapath.vhdl" \
+"../../../../../src/rtos_scheduler.vhdl" \
+"../../../../../src/scheduler_arbiter.vhdl" \
+"../../../../../src/tcb_memory.vhdl" \
+"../../../../../src/tb_rtos_scheduler.vhdl" \
+
+# Do not sort compile order
+nosort

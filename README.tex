@@ -1,0 +1,439 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[bahasa]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+
+% Page geometry
+\geometry{margin=2.5cm}
+
+% Header and footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Hardware Task Scheduler untuk RTOS}
+\fancyhead[R]{Alexander Christhian - AX}
+\fancyfoot[C]{\thepage}
+
+% Code listing style
+\lstdefinestyle{vhdl}{
+    language=VHDL,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=8pt,
+    showstringspaces=false,
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{black!30},
+    backgroundcolor=\color{gray!5}
+}
+
+% Section formatting
+\titleformat{\section}{\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{1em}{}
+
+% Graphics path
+\graphicspath{{RTL/}}
+
+\begin{document}
+
+% Title page
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    
+    {\huge\bfseries Hardware Task Scheduler untuk\\Real-Time Operating System (RTOS)\par}
+    
+    \vspace{2cm}
+    
+    {\Large Implementasi Hardware Task Scheduler menggunakan VHDL\par}
+    
+    \vspace{3cm}
+    
+    {\large
+    \textbf{Nama:} Alexander Christhian\\
+    \textbf{Kode Aslab:} AX\\
+    \textbf{Proyek:} Implementasi Hardware Task Scheduler menggunakan VHDL
+    \par}
+    
+    \vfill
+    
+    {\large \today\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Abstrak}
+
+\subsection{Latar Belakang}
+Sistem operasi real-time (RTOS) memerlukan mekanisme penjadwalan tugas yang efisien dan dapat diprediksi untuk memenuhi batasan waktu yang ketat. Implementasi penjadwal berbasis perangkat lunak seringkali mengalami keterbatasan dalam hal determinisme dan latensi. Oleh karena itu, diperlukan solusi berbasis perangkat keras yang dapat memberikan penjadwalan tugas dengan latensi rendah dan determinisme tinggi.
+
+\subsection{Tujuan}
+Proyek ini bertujuan untuk merancang dan mengimplementasikan hardware task scheduler yang mampu melakukan operasi manajemen tugas dasar seperti pembuatan tugas (CREATE\_TASK), pemblokiran tugas (BLOCK\_TASK), pembukaan blokir tugas (UNBLOCK\_TASK), dan penjadwalan tugas berikutnya (SCHEDULE\_NEXT) dengan menggunakan algoritma prioritas. Scheduler ini dirancang untuk mendukung hingga 16 tugas dengan sistem prioritas 4-bit.
+
+\subsection{Inspirasi}
+Proyek ini terinspirasi dari kebutuhan industri akan sistem embedded yang memiliki persyaratan real-time yang ketat, seperti sistem kontrol otomotif, sistem avionik, dan perangkat IoT kritis. Implementasi hardware scheduler dapat mengurangi overhead software dan meningkatkan predictability sistem secara keseluruhan.
+
+\section{Metode}
+
+\subsection{Arsitektur Sistem}
+Hardware Task Scheduler dirancang menggunakan arsitektur yang terdiri dari empat komponen utama:
+
+\begin{enumerate}
+    \item \textbf{Control Unit} - Unit kontrol berbasis finite state machine dengan microcode ROM
+    \item \textbf{Datapath} - Unit pemrosesan data dan routing sinyal
+    \item \textbf{TCB Memory} - Penyimpanan Task Control Block untuk semua tugas
+    \item \textbf{Scheduler Arbiter} - Unit arbitrasi untuk menentukan tugas dengan prioritas tertinggi
+\end{enumerate}
+
+\subsection{Komponen Implementasi}
+
+\subsubsection{Control Unit (Modul Praktikum: Sequential Logic \& State Machine)}
+Control Unit mengimplementasikan finite state machine dengan microcode ROM untuk mengontrol eksekusi perintah. Setiap perintah dipecah menjadi serangkaian microinstruction yang mengontrol sinyal-sinyal datapath.
+
+\textbf{Fitur utama:}
+\begin{itemize}
+    \item State machine dengan 4 state utama: IDLE, EXECUTE, WAIT, ERROR
+    \item Microcode ROM dengan 16 alamat untuk berbagai operasi
+    \item Branch logic untuk conditional execution
+    \item Command decoder untuk mapping perintah ke alamat microcode
+\end{itemize}
+
+\subsubsection{Datapath (Modul Praktikum: Combinational Logic \& Data Path Design)}
+Datapath menangani routing data dan operasi aritmatika/logika. Komponen ini menggunakan structural programming dengan instansiasi komponen dan dataflow style untuk multiplexer.
+
+\textbf{Fitur utama:}
+\begin{itemize}
+    \item Address multiplexer untuk pemilihan alamat TCB
+    \item Data input multiplexer untuk operasi baca-modifikasi-tulis
+    \item Pipeline register untuk stabilitas data selama operasi memori
+    \item Counter dan register untuk manajemen alamat dan hasil
+\end{itemize}
+
+\subsubsection{TCB Memory (Modul Praktikum: Memory Design)}
+Implementasi memori dual-port yang menyimpan Task Control Block untuk setiap tugas. Setiap TCB berisi informasi task\_id, prioritas, status validitas, dan state tugas.
+
+\textbf{Fitur utama:}
+\begin{itemize}
+    \item Memory 16 task dengan ukuran address 4-bit
+    \item Interface baca/tulis synchronous
+    \item Output array untuk akses paralel semua TCB oleh arbiter
+    \item Register file implementation untuk performa tinggi
+\end{itemize}
+
+\subsubsection{Scheduler Arbiter (Modul Praktikum: Combinational Logic \& Priority Encoder)}
+Implementasi tournament-style priority arbitration menggunakan comparison tree untuk menentukan tugas dengan prioritas tertinggi dalam waktu O(log n).
+
+\textbf{Fitur utama:}
+\begin{itemize}
+    \item Priority boosting algorithm (priority × 16 + task\_index)
+    \item 4-level comparison tree untuk 16 tugas
+    \item Parallel comparison menggunakan for-generate statements
+    \item Tie-breaking menggunakan task index
+\end{itemize}
+
+\subsection{Diagram Blok Sistem}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{RTOS_Block_Diagram.png}
+    \caption{Diagram Blok RTOS Scheduler}
+    \label{fig:block_diagram}
+\end{figure}
+
+Diagram di atas menunjukkan interconnection antara komponen-komponen utama dalam sistem. Control Unit bertindak sebagai pengontrol utama yang akan mengontrol semua operasi sebelum memasuki ke datapath. Datapath menangani alur data antara komponen-komponen lainnya yang berisikan Scheduler Arbiter untuk mengschedule task dan menentukan next task juga dengan TCB memory untuk menyimpan task yang telah di block.
+
+\subsection{Struktur Data}
+\begin{lstlisting}[style=vhdl, caption=TCB Record Structure]
+type tcb_record is record
+    task_id     : std_logic_vector(TASK_ID_WIDTH-1 downto 0);
+    state       : task_state_type;  -- INVALID, READY, RUNNING, BLOCKED
+    priority    : std_logic_vector(PRIORITY_WIDTH-1 downto 0);
+    valid       : std_logic;
+end record;
+\end{lstlisting}
+
+\subsection{Algoritma Penjadwalan}
+Sistem menggunakan algoritma priority-based scheduling dengan karakteristik:
+\begin{itemize}
+    \item Preemptive priority scheduling
+    \item Priority range: 0-15 (4-bit)
+    \item Tie-breaking menggunakan task index (lower index akan terpilih)
+    \item Priority boosting formula: boosted\_priority = priority × 16 + task\_index
+\end{itemize}
+
+\section{Dokumentasi}
+
+\subsection{Diagram Rangkaian Hasil Render}
+
+\subsubsection{Top-Level RTOS Scheduler}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{RTOS-1.png}
+    \caption{RTOS Top Level Entity}
+    \label{fig:rtos_top}
+\end{figure}
+
+Diagram menunjukkan top-level entity dengan interface input/output dan hubungan antar komponen utama.
+
+\subsubsection{Control Unit}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Control_Unit-1.png}
+    \caption{Control Unit dengan FSM dan Microcode ROM}
+    \label{fig:control_unit}
+\end{figure}
+
+Control Unit menampilkan finite state machine dengan microcode ROM dan logic untuk branch conditions.
+
+\subsubsection{Datapath}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Datapath-1.png}
+    \caption{Datapath dengan Multiplexer dan Register}
+    \label{fig:datapath}
+\end{figure}
+
+Datapath menunjukkan struktural programming dengan multiplexer, register, dan interconnection antar komponen.
+
+\subsubsection{Scheduler Arbiter}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Scheduler_arbiter-1.png}
+    \caption{Scheduler Arbiter dengan Tournament Tree}
+    \label{fig:scheduler_arbiter}
+\end{figure}
+
+Arbiter menampilkan tournament-style comparison tree untuk menentukan tugas dengan prioritas tertinggi.
+
+\subsubsection{TCB Memory}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{TCB_memory-1.png}
+    \caption{TCB Memory dengan Dual-Port Interface}
+    \label{fig:tcb_memory}
+\end{figure}
+
+TCB Memory menunjukkan implementasi dual-port memory dengan register file untuk menyimpan Task Control Block.
+
+\subsection{Analisis Waveform dan Hasil Simulasi}
+
+\subsubsection{Wave Diagram Komprehensif}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{waveform.png}
+    \caption{Waveform Simulasi Lengkap}
+    \label{fig:waveform}
+\end{figure}
+
+Waveform di atas menunjukkan hasil simulasi lengkap dari hardware task scheduler yang mencakup 10 test case utama. Analisis waveform ini memperlihatkan timing behavior, signal propagation, dan validasi fungsionalitas sistem secara keseluruhan.
+
+\subsubsection{Interpretasi Signal Timing}
+
+\textbf{Clock dan Control Signals:}
+\begin{itemize}
+    \item \texttt{clk}: Clock sistem dengan periode 10ns (100MHz)
+    \item \texttt{reset}: Active high reset untuk inisialisasi sistem
+    \item \texttt{enable}: Control signal untuk mengaktifkan operasi scheduler
+    \item \texttt{busy}: Indikator status sistem sedang memproses perintah
+\end{itemize}
+
+\textbf{Command Interface:}
+\begin{itemize}
+    \item \texttt{command}: 4-bit command input untuk operasi (CREATE\_TASK=0001, BLOCK\_TASK=0010, UNBLOCK\_TASK=0011, SCHEDULE\_NEXT=0100)
+    \item \texttt{task\_id\_in}: Input task ID untuk operasi yang memerlukan target task
+    \item \texttt{priority\_in}: Input prioritas untuk operasi CREATE\_TASK
+\end{itemize}
+
+\textbf{Data Flow Analysis:}
+\begin{itemize}
+    \item \texttt{result}: Output task ID yang terpilih dari operasi SCHEDULE\_NEXT
+    \item \texttt{tcb\_data\_out}: Data yang dibaca dari TCB memory
+    \item \texttt{tcb\_address}: Address yang sedang diakses dalam TCB memory
+\end{itemize}
+
+\subsubsection{Timeline Analisis Test Cases}
+
+\textbf{Test Case 1-2 (0-525ns): Task Creation Phase}
+\begin{itemize}
+    \item Pembuatan Task 1 (Priority 5), Task 2 (Priority 10), Task 3 (Priority 3), Task 4 (Priority 8)
+    \item Waveform menunjukkan setiap operasi CREATE\_TASK membutuhkan sekitar 120ns untuk completion
+    \item Signal \texttt{busy} aktif selama pemrosesan, menunjukkan sistem dalam state EXECUTE
+\end{itemize}
+
+\textbf{Test Case 3 (545-675ns): First Scheduling}
+\begin{itemize}
+    \item Operasi SCHEDULE\_NEXT pertama berhasil memilih Task 2 (result = 2)
+    \item Priority arbitration berfungsi dengan benar, memilih task dengan prioritas tertinggi (10)
+    \item Timing analysis menunjukkan operasi scheduling membutuhkan waktu $\sim$130ns
+\end{itemize}
+
+\textbf{Test Case 4-5 (695-915ns): Task Blocking Scenario}
+\begin{itemize}
+    \item Task 2 diblokir, mengubah state dari READY ke BLOCKED
+    \item Scheduling berikutnya berhasil memilih Task 4 (result = 4) sebagai prioritas tertinggi yang tersedia
+    \item Mendemonstrasikan bahwa blocked tasks tidak dipertimbangkan dalam arbitration
+\end{itemize}
+
+\textbf{Test Case 6-7 (935-1255ns): Critical Unblock Operation}
+\begin{itemize}
+    \item Task 2 di-unblock, state berubah kembali ke READY
+    \item \textbf{Critical Point}: Scheduling setelah unblock berhasil mengembalikan Task 2 (result = 2)
+    \item Waveform memverifikasi bahwa prioritas Task 2 tetap preservation (priority = 10)
+    \item Ini adalah test case yang sebelumnya mengalami failure, namun sekarang berhasil
+\end{itemize}
+
+\textbf{Test Case 8 (1275-2695ns): Stress Testing with Multiple Tasks}
+\begin{itemize}
+    \item Pembuatan Task 5 hingga Task 16 untuk menguji kapasitas maksimal TCB
+    \item Setiap task creation menunjukkan pattern timing yang konsisten
+    \item Sistem menunjukkan stabilitas dalam menangani operasi berulang
+\end{itemize}
+
+\textbf{Test Case 9-10 (2715-3175ns): Full TCB and Priority Management}
+\begin{itemize}
+    \item Scheduling dengan TCB penuh berhasil memilih Task 15
+    \item Multiple blocking operations (Task 15, Task 14) diikuti scheduling
+    \item Final scheduling memilih Task 13, menunjukkan algoritma arbitration berfungsi dengan benar
+\end{itemize}
+
+\subsubsection{Signal Integrity Analysis}
+
+\textbf{Memory Timing Verification:}
+\begin{itemize}
+    \item \texttt{tcb\_read\_enable} dan \texttt{tcb\_write\_enable} menunjukkan proper setup/hold timing
+    \item \texttt{tcb\_address} stabil selama operasi memory access
+    \item Pipeline register implementation berhasil mengatasi race condition yang sebelumnya terjadi
+\end{itemize}
+
+\textbf{Data Coherency:}
+\begin{itemize}
+    \item Tidak ada signal 'U' (undefined) yang terdeteksi dalam waveform final
+    \item Task ID dan priority values tetap konsisten selama operasi BLOCK/UNBLOCK
+    \item Debug signals menunjukkan internal state transitions yang valid
+\end{itemize}
+
+\textbf{Performance Metrics:}
+\begin{itemize}
+    \item Average operation completion time: $\sim$120-130ns
+    \item Maximum system latency: $<$150ns untuk operasi paling kompleks
+    \item Clock efficiency: Sistem memanfaatkan setiap clock cycle secara optimal
+\end{itemize}
+
+\subsubsection{Validation Results}
+
+Berdasarkan analisis waveform, semua test case berhasil dengan hasil kesimpulan:
+
+\begin{itemize}
+    \item \textbf{Task Creation}: Semua 16 task berhasil dibuat dengan prioritas yang tepat
+    \item \textbf{Priority-Based Scheduling}: Arbiter selalu memilih task dengan prioritas tertinggi
+    \item \textbf{Task Blocking/Unblocking}: State transitions berfungsi tanpa korupsi data
+    \item \textbf{Priority Preservation}: Prioritas task tetap utuh setelah operasi UNBLOCK
+    \item \textbf{Memory Integrity}: Tidak ada race condition atau data corruption
+    \item \textbf{System Stability}: Konsisten dalam menangani operasi berulang dan edge cases
+\end{itemize}
+
+\section{Masalah Implementasi}
+
+\subsection{Race Condition dalam Process Sensitivity}
+\textbf{Masalah:} Process TCB\_DATA\_INPUT\_MUX awalnya sensitif terhadap priority\_in, menyebabkan re-evaluasi yang tidak diinginkan selama operasi UNBLOCK ketika priority\_in berubah menjadi "0000".
+
+\textbf{Solusi:} Memodifikasi process agar tidak sensitif terhadap priority\_in dan memastikan bahwa operasi UNBLOCK sepenuhnya mengabaikan input priority\_in.
+
+\begin{lstlisting}[style=vhdl, caption=Process Sensitivity Fix]
+-- Sebelum: Process sensitif terhadap priority_in
+TCB_DATA_INPUT_MUX: process(operation_sel, task_id_in, priority_in, ...)
+
+-- Sesudah: Process tidak menggunakan priority_in untuk UNBLOCK
+when CMD_UNBLOCK_TASK =>
+    if tcb_write_enable = '1' then
+        temp_tcb := tcb_read_data_latch;  -- Gunakan data yang di-latch
+        temp_tcb.state := TASK_READY;     -- Hanya ubah state
+    end if;
+\end{lstlisting}
+
+\subsection{Korupsi Output Selama Operasi Memory Write}
+\textbf{Masalah:} Signal tcb\_write\_enable menyebabkan update result latch yang tidak diinginkan selama operasi BLOCK/UNBLOCK, mengkorupsi output scheduler.
+
+\textbf{Solusi:} Menghilangkan kondisi tcb\_write\_enable dari RESULT\_LATCH\_PROCESS dan memastikan bahwa result hanya di-latch selama operasi SCHEDULE.
+
+\begin{lstlisting}[style=vhdl, caption=Result Latch Fix]
+-- Sebelum: Result latch tergantung pada tcb_write_enable
+elsif result_latch_enable = '1' and tcb_write_enable = '1' then
+
+-- Sesudah: Result latch hanya bergantung pada result_latch_enable
+elsif result_latch_enable = '1' then
+\end{lstlisting}
+
+\subsection{Race Condition Read-During-Write pada Memory}
+\textbf{Masalah:} Selama operasi BLOCK/UNBLOCK, data tcb\_data\_out menjadi tidak stabil atau undefined ('U') ketika memory dalam mode write, menyebabkan korupsi task\_id dan prioritas.
+
+\textbf{Solusi:} Implementasi pipeline register untuk men-latch data pada cycle read terpisah dan menggunakan data yang di-latch selama cycle write.
+
+\begin{lstlisting}[style=vhdl, caption=Pipeline Register Implementation]
+-- Pipeline register untuk stabilitas data
+PIPELINE_READ_REGISTER: process(clk)
+    variable read_enable_delayed : std_logic := '0';
+begin
+    if rising_edge(clk) then
+        if read_enable_delayed = '1' then
+            tcb_read_data_latch <= tcb_data_out;  -- Latch satu cycle kemudian
+        end if;
+        read_enable_delayed := tcb_read_enable;
+    end if;
+end process;
+\end{lstlisting}
+
+\subsection{Timing Issues dalam Memory Interface}
+\textbf{Masalah:} TCB memory membutuhkan waktu setup dan hold yang cukup untuk menghasilkan output yang valid, tetapi latch process mencoba mengambil data terlalu cepat.
+
+\textbf{Solusi:} Menggunakan two-stage pipeline approach dimana data di-latch satu clock cycle setelah read enable aktif, memberikan waktu yang cukup bagi memory untuk menghasilkan output yang stabil.
+
+\subsection{Kompleksitas Debugging Microcode Execution}
+\textbf{Masalah:} Sulit untuk men-debug eksekusi microcode dan memahami state internal sistem selama operasi kompleks.
+
+\textbf{Solusi:} Menambahkan comprehensive debug infrastructure dengan exposure internal signals untuk waveform monitoring, termasuk debug port untuk TCB array, read data latch, dan operation tracking.
+
+\begin{lstlisting}[style=vhdl, caption=Debug Infrastructure]
+-- Debug ports yang ditambahkan
+debug_tcb_array     : out tcb_array_type;
+debug_read_latch    : out tcb_record;
+debug_operation_phase : signal string(1 to 10);
+\end{lstlisting}
+
+\subsection{Metodologi Debugging}
+\begin{enumerate}
+    \item \textbf{Incremental Testing:} Memulai dengan test case sederhana dan bertahap menambah kompleksitas
+    \item \textbf{Signal Tracing:} Menggunakan waveform viewer untuk melacak propagasi sinyal
+    \item \textbf{Assertion-Based Verification:} Menambahkan assert statements dalam testbench untuk automatic checking
+    \item \textbf{Debug Signal Infrastructure:} Menambahkan port debug untuk visibilitas internal state
+\end{enumerate}
+
+Melalui proses debugging yang sistematis ini, berhasil mengidentifikasi dan menyelesaikan masalah-masalah critical yang mempengaruhi fungsionalitas dasar scheduler, sehingga sistem dapat beroperasi sesuai dengan spesifikasi yang diharapkan.
+
+\section{Kesimpulan}
+
+Hardware Task Scheduler untuk RTOS telah berhasil diimplementasikan dengan menggunakan VHDL. Sistem ini mampu melakukan operasi manajemen tugas dasar dengan algoritma priority-based scheduling yang deterministik. Melalui proses debugging yang komprehensif, semua masalah implementasi telah berhasil diatasi, menghasilkan sistem yang stabil dan dapat diandalkan untuk aplikasi real-time.
+
+Implementasi ini mendemonstrasikan bahwa hardware-based task scheduling dapat memberikan performa yang superior dibandingkan dengan software-based approach dalam hal latensi dan determinisme, yang sangat penting untuk aplikasi real-time yang memiliki persyaratan waktu yang ketat.
+
+\end{document}

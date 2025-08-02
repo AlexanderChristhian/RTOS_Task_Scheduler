@@ -1,0 +1,12 @@
+0.7
+2020.2
+Feb 21 2023
+20:21:35
+C:/Users/alexa/Documents/.Daftar Digilab/Proyek PSD/src/control_unit.vhdl,1753981527,vhdl,,,,control_unit,,,,,,,,
+C:/Users/alexa/Documents/.Daftar Digilab/Proyek PSD/src/datapath.vhdl,1753987471,vhdl,,,,datapath,,,,,,,,
+C:/Users/alexa/Documents/.Daftar Digilab/Proyek PSD/src/rtos_package.vhdl,1753983579,vhdl,C:/Users/alexa/Documents/.Daftar Digilab/Proyek PSD/src/datapath.vhdl,,,rtos_package,,,,,,,,
+C:/Users/alexa/Documents/.Daftar Digilab/Proyek PSD/src/rtos_scheduler.vhdl,1753986753,vhdl,,,,rtos_scheduler,,,,,,,,
+C:/Users/alexa/Documents/.Daftar Digilab/Proyek PSD/src/scheduler_arbiter.vhdl,1753981198,vhdl,,,,scheduler_arbiter,,,,,,,,
+C:/Users/alexa/Documents/.Daftar Digilab/Proyek PSD/src/tb_rtos_scheduler.vhdl,1753980729,vhdl,,,,tb_rtos_scheduler,,,,,,,,
+C:/Users/alexa/Documents/.Daftar Digilab/Proyek PSD/src/tcb_memory.vhdl,1753983232,vhdl,,,,tcb_memory,,,,,,,,
+C:/Users/alexa/Documents/.Daftar Digilab/Proyek PSD/src/ultimate_test_case_7.vhdl,1753987104,vhdl,,,,ultimate_test_case_7,,,,,,,,

@@ -1,0 +1,1 @@
+--incr --debug "typical" --relax --mt "2" -L "xil_defaultlib" -L "secureip" --snapshot "test_case_7_debug_behav" "xil_defaultlib.test_case_7_debug" -log "elaborate.log" 
